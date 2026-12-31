@@ -70,6 +70,8 @@ class CallAudioRouterService : Service() {
             return
         }
 
+        RouterLog("service started; phone-state permission=" +
+            (checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) == android.content.pm.PackageManager.PERMISSION_GRANTED))
         registerCallStateListener()
         registerAudioListeners()
     }
@@ -104,7 +106,9 @@ class CallAudioRouterService : Service() {
         telephonyCallback = callback
         try {
             telephonyManager.registerTelephonyCallback(mainExecutor, callback)
-        } catch (e: SecurityException) {
+            RouterLog("call-state listener registered")
+        } catch (e: Exception) {
+            RouterLog("call-state listener FAILED: ${e.javaClass.simpleName}")
             updateNotification("Missing phone permission - open app to grant")
         }
     }
@@ -147,6 +151,7 @@ class CallAudioRouterService : Service() {
     // ---- call lifecycle ----------------------------------------------------
 
     private fun handleCallState(state: Int) {
+        RouterLog("call state = ${when (state) { 0 -> "IDLE"; 1 -> "RINGING"; 2 -> "ACTIVE"; else -> state }}")
         when (state) {
             TelephonyManager.CALL_STATE_RINGING,
             TelephonyManager.CALL_STATE_OFFHOOK -> {
@@ -221,7 +226,11 @@ class CallAudioRouterService : Service() {
 
         val target = findTargetDevice()
         if (target == null) {
+            val avail = audioManager.availableCommunicationDevices
+                .joinToString { "${RouteHelper.nameOf(it)}[${it.address}]" }
+            RouterLog("your device not offered by Android. saved=${targetName()} ${targetAddress()}; available: $avail")
             updateNotification("Device not connected - waiting")
+            scheduleAssert(3000L)
             return
         }
 
