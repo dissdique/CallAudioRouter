@@ -58,6 +58,20 @@ class MainActivity : AppCompatActivity() {
 
         binding.buttonForceNow.setOnClickListener { forceToSelectedDevice() }
 
+        binding.buttonHelper.setOnClickListener {
+            if (isHelperOn()) {
+                startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } else {
+                // Sideloaded apps need "Allow restricted settings" first; go to the app's info page.
+                startActivity(
+                    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .setData(android.net.Uri.parse("package:$packageName"))
+                )
+                binding.textStatus.text =
+                    "Status: tap the 3 dots (top right) > Allow restricted settings, then come back and tap Set up again"
+            }
+        }
+
         binding.buttonChangeDevice.setOnClickListener {
             prefs.edit().remove(KEY_DEVICE_ADDRESS).remove(KEY_DEVICE_NAME).apply()
             applyLockState()
@@ -116,8 +130,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun isHelperOn(): Boolean {
+        val enabled = android.provider.Settings.Secure.getString(
+            contentResolver, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ).orEmpty()
+        return enabled.contains("$packageName/.CallScreenAccessibilityService") ||
+            enabled.contains("$packageName/$packageName.CallScreenAccessibilityService")
+    }
+
+    private fun updateHelperText() {
+        val on = isHelperOn()
+        binding.textHelper.text =
+            if (on) "Auto-tap helper: ON \u2705" else "Auto-tap helper: OFF (needed to pick your device on the call screen)"
+        binding.buttonHelper.text = if (on) "Settings" else "Set up"
+    }
+
     override fun onResume() {
         super.onResume()
+        updateHelperText()
         uiHandler.post(deviceTicker)
     }
 

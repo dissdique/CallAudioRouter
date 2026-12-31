@@ -61,3 +61,6 @@ wired Android Auto - media/navigation keep working exactly as before.
 - "Call audio is on" now reads the real output route (not just what the app last requested), and a small on-screen log shows what the app did.
 - If Android ignores the first switch, the app does the manual fix automatically: phone first, then your device (with back-off so it can't fight in a loop).
 - GitHub Actions builds the APK: see .github/workflows/build-apk.yml. After each push, download CallAudioRouter.apk from the repo's Releases page ("Latest build") on your phone.
+
+## v6: auto-tap helper
+Android only offers the car as a call device to apps, so an app can't switch to the glasses itself. The helper (an accessibility service, only watching the Google Phone app) does your manual fix: when the call screen's audio button shows the wrong device, it taps it and picks your chosen device. Turn it on: app > Set up. On Android 13+ you first need App info > 3 dots > "Allow restricted settings" (sideloaded apps).

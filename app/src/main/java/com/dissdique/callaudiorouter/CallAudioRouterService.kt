@@ -44,6 +44,7 @@ class CallAudioRouterService : Service() {
     private var pendingAssert: Runnable? = null
     private var pollRunnable: Runnable? = null
     private var failCount = 0
+    private var lastMissingLog = 0L
     private var modeListener: AudioManager.OnModeChangedListener? = null
 
     override fun onCreate() {
@@ -228,7 +229,10 @@ class CallAudioRouterService : Service() {
         if (target == null) {
             val avail = audioManager.availableCommunicationDevices
                 .joinToString { "${RouteHelper.nameOf(it)}[${it.address}]" }
-            RouterLog("your device not offered by Android. saved=${targetName()} ${targetAddress()}; available: $avail")
+            if (now - lastMissingLog > 20_000L) {
+                lastMissingLog = now
+                RouterLog("your device not offered to apps by Android (auto-tap helper handles this). available: $avail")
+            }
             updateNotification("Device not connected - waiting")
             scheduleAssert(3000L)
             return

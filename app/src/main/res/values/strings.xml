@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Call Audio Router</string>
+    <string name="a11y_description">Only looks at the phone call screen. When a call is on the wrong Bluetooth device, it taps the audio button and picks the device you chose in Call Audio Router. It does not read or store anything.</string>
 </resources>
